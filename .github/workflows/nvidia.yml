@@ -1,0 +1,33 @@
+---
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/nvidia.yml
+      - nvidia/**
+jobs:
+  nvidia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Login
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+      - name: Setup Docker
+        uses: docker/setup-buildx-action@v3
+      - name: Build Docker
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          context: ${{ github.job }}
+          file: ${{ github.job }}/Dockerfile
+          platforms: linux/amd64
+          tags: |
+            ${{ secrets.DOCKER_HUB_USERNAME }}/${{ github.job }}:latest
+            ${{ secrets.DOCKER_HUB_USERNAME }}/${{ github.job }}:${{ github.sha }}
+          cache-from: type=registry,ref=${{ secrets.DOCKER_HUB_USERNAME }}/${{ github.job }}:buildcache
+          cache-to: type=registry,ref=${{ secrets.DOCKER_HUB_USERNAME }}/${{ github.job }}:buildcache,mode=max

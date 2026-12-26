@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+
+# Keep the Nix installation separate from the user's package profile.
+profile=/nix/var/nix/profiles/default
+if [[ ! -x "$profile/bin/nix" ]]; then
+  tar -xJf /opt/nix.tar.xz -C /nix --strip-components=1 \
+    --wildcards "*/store/*" "*/.reginfo"
+  nix=(/nix/store/*-nix-2.36.1)
+  "${nix[0]}/bin/nix-store" --load-db < /nix/.reginfo
+  "${nix[0]}/bin/nix-env" --option substitute false -p "$profile" -i "${nix[0]}"
+  rm /nix/.reginfo
+fi
+
+if [[ ! -e process-compose.yaml ]]; then
+  echo 'processes: {}' > process-compose.yaml
+fi
+exec /usr/local/bin/process-compose up --tui=false --keep-project
