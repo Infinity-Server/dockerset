@@ -6,7 +6,7 @@ RUN CGO_ENABLED=0 go install -trimpath \
 
 FROM nvidia/cuda:13.0.2-base-ubuntu24.04
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl xz-utils libstdc++6 && rm -rf /var/lib/apt/lists/*
+    ca-certificates curl xz-utils libstdc++6 tini && rm -rf /var/lib/apt/lists/*
 
 # Keep the installer outside the persistent /nix mount.
 RUN curl -fsSL --retry 3 https://releases.nixos.org/nix/nix-2.36.1/nix-2.36.1-x86_64-linux.tar.xz -o /opt/nix.tar.xz && \
@@ -18,6 +18,6 @@ COPY --from=build /go/bin/process-compose /usr/local/bin/process-compose
 ENV PATH="/root/.nix-profile/bin:/nix/var/nix/profiles/default/bin:${PATH}" \
     NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     PC_ADDRESS=127.0.0.1
-WORKDIR /cluster
+WORKDIR /root
 COPY init /init
-ENTRYPOINT ["/init"]
+ENTRYPOINT ["/usr/bin/tini", "--", "/init"]
