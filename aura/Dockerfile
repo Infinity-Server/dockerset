@@ -12,5 +12,5 @@ RUN CGO_ENABLED=0 GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /ini
 FROM scratch
 ENV API_VERSION=v1alpha1 API_GROUP=traefik.io API_CRD=ingressroutes
 COPY --from=build /init /init
-COPY custom /etc/caddy
+COPY www /www
 CMD ["/init"]

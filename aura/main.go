@@ -69,7 +69,7 @@ func main() {
 	env := os.Getenv
 	client := clusterClient()
 	mux := http.NewServeMux()
-	mux.Handle("GET /", staticFiles("/etc/caddy"))
+	mux.Handle("GET /", staticFiles("/www"))
 	mux.HandleFunc("GET /services", proxy(client, "/apis/"+env("API_GROUP")+"/"+env("API_VERSION")+"/"+env("API_CRD")))
 	for _, name := range []string{"pods", "nodes"} {
 		mux.HandleFunc("GET /"+name, proxy(client, "/api/v1/"+name))
@@ -86,7 +86,7 @@ func main() {
 		for route, spec := range routes {
 			gateway.HandleFunc("GET "+route, proxy(client, spec.Path, spec.Fields...))
 		}
-		go serve(":3000", gateway)
+		mux = gateway
 	}
 	serve(":8000", mux)
 }
