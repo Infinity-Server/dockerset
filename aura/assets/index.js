@@ -1,46 +1,30 @@
-/*
- *  Author: SpringHack - springhack@live.cn
- *  Last modified: 2023-12-29 13:39:45
- *  Filename: assets/index.js
- *  Description: Created by SpringHack using vim automatically.
- */
+import { createIcon } from './icon.js';
 
-const data = {
-  ...await fetch('/services').then(res => res.json()),
-  web: new URL(location.href),
-  emoji: {
-    start: 0x1f330,
-    count: 0x1f353 - 0x1f330 + 1
-  }
-};
+const [{ items }, icons] = await Promise.all([
+  fetch('/services').then(res => res.json()),
+  fetch('/icons/catalog.json').then(res => res.json())
+]);
 
-data.items = data.items.map((item) => {
+const services = items.map(({ metadata }) => {
+  const annotations = metadata.annotations || {};
   return {
-    ...item,
-    order: parseInt(item.metadata.annotations['homelab/order'] || Number.MAX_SAFE_INTEGER)
+    host: annotations['homelab/host'],
+    name: annotations['homelab/name'] || '',
+    order: parseInt(annotations['homelab/order'] || Number.MAX_SAFE_INTEGER)
   };
 });
+services.sort((a, b) => a.order - b.order);
 
-data.items.sort((x, y) => {
-  return x.order - y.order;
-});
+const root = document.getElementById('root');
+for (const [index, service] of services.entries()) {
+  if (!service.host) continue;
 
-let code = '';
-for (const [index, value] of data.items.entries()) {
-  if (value.metadata.annotations['homelab/host']) {
-    code += `
-      <div class=item>
-        <a href="${data.web.protocol}//${value.metadata.annotations['homelab/host']}.${data.web.host}">
-          <div class=icon>
-            ${String.fromCodePoint(index % data.emoji.count + data.emoji.start)}
-          </div>
-          <div class=name>
-            ${value.metadata.annotations['homelab/name'] || ''}
-          </div>
-        </a>
-      </div>
-    `;
-  }
+  const item = document.createElement('div');
+  item.className = 'item';
+  item.innerHTML = '<a><div class="name"></div></a>';
+  const slot = index % icons.length;
+  item.querySelector('a').prepend(createIcon(icons[slot], slot));
+  item.querySelector('a').href = location.protocol + '//' + service.host + '.' + location.host;
+  item.querySelector('.name').textContent = service.name;
+  root.append(item);
 }
-
-document.getElementById('root').innerHTML = code;

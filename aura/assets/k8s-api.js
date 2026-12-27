@@ -1,10 +1,3 @@
-/*
- *  Author: SpringHack - springhack@live.cn
- *  Last modified: 2023-12-29 14:39:26
- *  Filename: assets/k8s.js
- *  Description: Created by SpringHack using vim automatically.
- */
-
 const UNITS = ['B', 'K', 'M', 'G', 'T', 'P', 'E'];
 const TO_GB = 1024 * 1024 * 1024;
 const TO_ONE_CPU = 1000000000;

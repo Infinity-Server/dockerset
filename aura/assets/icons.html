@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aura · Icons</title>
+<style>
+body{margin:3rem auto;padding:0 5%;max-width:1100px;background:#101728;color:#ecfaff;font:16px system-ui}
+a{color:#8cf3e4}input{font:inherit;background:#19253a;color:inherit;border:1px solid #456078;border-radius:10px;padding:12px;width:100%;box-sizing:border-box}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:2rem 0}
+figure{margin:0;display:grid;justify-items:center;gap:14px;padding:22px 8px;background:#1b283d;border-radius:12px;font:13px monospace;text-align:center;overflow-wrap:anywhere}
+.icon{width:52px;height:52px}
+</style>
+<a href="/">← Aura</a>
+<h1>Infrastructure Icons</h1>
+<p>Navigation icons repeat in the order shown here.</p>
+<input type="search" aria-label="Filter icons" placeholder="Filter icons">
+<main></main>
+<a href="/icons/NOTICE.txt">Credits</a> · <a href="/icons/LICENSE.txt">License</a>
+<script type="module">
+import { createIcon } from './icon.js';
+const grid = document.querySelector('main');
+const icons = await fetch('/icons/catalog.json').then(r => r.json());
+for (const [index, name] of icons.entries()) {
+  const card = document.createElement('figure');
+  card.append(createIcon(name, index), name);
+  grid.append(card);
+}
+document.querySelector('input').oninput = e => {
+  for (const card of grid.children) card.style.display = card.textContent.includes(e.target.value.trim().toLowerCase()) ? '' : 'none';
+};
+</script>
+</html>
