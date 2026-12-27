@@ -20,6 +20,10 @@ func staticFiles(dir string) http.Handler {
 	extra := root.FS()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.TrimPrefix(r.URL.Path, "/")
+		source := base
+		if relative, ok := strings.CutPrefix(name, "www/"); ok {
+			source, name = extra, relative
+		}
 		if name == "" {
 			name = "index.html"
 		}
@@ -30,11 +34,9 @@ func staticFiles(dir string) http.Handler {
 			}
 		}
 		w.Header().Set("Cache-Control", "no-cache")
-		for _, source := range []fs.FS{extra, base} {
-			if info, err := fs.Stat(source, name); err == nil && info.Mode().IsRegular() {
-				http.ServeFileFS(w, r, source, name)
-				return
-			}
+		if info, err := fs.Stat(source, name); err == nil && info.Mode().IsRegular() {
+			http.ServeFileFS(w, r, source, name)
+			return
 		}
 		http.NotFound(w, r)
 	})
