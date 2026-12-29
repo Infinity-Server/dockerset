@@ -18,12 +18,13 @@ function render(d) {
   const voltage = Number(d['input.voltage']);
   ups(label + (Number.isFinite(voltage) ? ' · ' + voltage + ' V' : ''), 1, state);
 
-  const percent = Number(d['ups.load']);
-  const rated = Number(d['ups.realpower.nominal']);
-  const watts = Number(d['ups.realpower']);
+  const percent = Number(d['ups.load']?.trim() || NaN);
+  const rated = Number(d['ups.realpower.nominal']?.trim() || NaN);
+  const watts = Number(d['ups.realpower']?.trim() || NaN);
   const ratio = Number.isFinite(percent) ? percent / 100 : rated > 0 ? watts / rated : NaN;
-  const power = Number.isFinite(watts) ? watts + ' W'
-    : Number.isFinite(ratio * rated) ? Math.round(ratio * rated) + ' W' : '';
+  const power = Number.isFinite(percent) && Number.isFinite(rated) && rated > 0
+    ? Math.round(percent * rated / 100) + ' W'
+    : Number.isFinite(watts) ? watts + ' W' : '';
   load([Number.isFinite(ratio) && Math.round(ratio * 100) + '%', power].filter(Boolean).join(' · '), ratio);
 
   const seconds = Number(d['battery.runtime']);
